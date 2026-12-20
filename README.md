@@ -14,6 +14,29 @@ I developed this script during high school (F3-F4, 2018-2019). Previously, this 
 
 Yes. Since I’ve been using GNU/Linux as my daily driver for a long time, Windows software is no longer a priority for me, so development will continue as a Linux version for CS2. No more Windows-related updates are planned.
 
+## Status
+
+**Important:** this project is still in the preparation stage. The source files are the original Windows CS:GO version, so the Linux CS2 port does not work yet and `just build` will fail until the Windows API calls are ported.
+
+## Build
+
+Requires CMake, Ninja and [just](https://github.com/casey/just).
+
+```sh
+just build        # Release build
+just build Debug  # Debug build
+just run          # build and run
+just clean        # remove build output
+```
+
+Without just:
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/elgo
+```
+
 ## Features
 
 Here’s a list of the features included in this CS:GO cheat:
