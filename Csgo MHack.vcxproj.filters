@@ -15,24 +15,24 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Csgo OffSets.hpp">
+    <ClInclude Include="src\offsets\CsgoOffsets.hpp">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="MemMan.h">
+    <ClInclude Include="src\memory\MemMan.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="OffSets.hpp">
+    <ClInclude Include="src\offsets\Offsets.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="OT.hpp">
+    <ClInclude Include="src\ui\OT.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Hack.cpp">
+    <ClCompile Include="src\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="MemMan.cpp">
+    <ClCompile Include="src\memory\MemMan.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

@@ -1,7 +1,7 @@
 #include <iostream>
 #include <Windows.h>
 #include <cmath>
-#include "Csgo OffSets.hpp"
+#include "CsgoOffsets.hpp"
 
 
 struct offsets_Trigger

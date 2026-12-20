@@ -1,10 +1,10 @@
 #include <iostream>
 #include <Windows.h>
 #include <cmath>
-#include "MemMan.h"
-#include "OffSets.hpp"
-#include "Csgo OffSets.hpp"
-#include "OT.hpp"
+#include "memory/MemMan.h"
+#include "offsets/Offsets.hpp"
+#include "offsets/CsgoOffsets.hpp"
+#include "ui/OT.hpp"
 
 using namespace hazedumper;
 

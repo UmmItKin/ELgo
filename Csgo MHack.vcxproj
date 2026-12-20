@@ -127,14 +127,14 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Csgo OffSets.hpp" />
-    <ClInclude Include="MemMan.h" />
-    <ClInclude Include="OffSets.hpp" />
-    <ClInclude Include="OT.hpp" />
+    <ClInclude Include="src\offsets\CsgoOffsets.hpp" />
+    <ClInclude Include="src\memory\MemMan.h" />
+    <ClInclude Include="src\offsets\Offsets.hpp" />
+    <ClInclude Include="src\ui\OT.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Hack.cpp" />
-    <ClCompile Include="MemMan.cpp" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\memory\MemMan.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
