@@ -12,9 +12,7 @@ I developed this script during high school (F3-F4, 2018-2019). Previously, this 
 
 ### Will You Continue Development?
 
-Since I’ve been using GNU/Linux as my daily driver for a long time, Windows software is no longer a priority for me. Therefore, I won’t be focusing on Windows-related updates. In short, the answer is `No`.
-
-To be honest, the game that was dear to my heart has already been taken down. Even if CS2 becomes available on Proton while supports GNU/Linux, I probably won’t create cheats again. If circumstances change, this project might commit again, but for now, there will be no further development.
+Yes. Since I’ve been using GNU/Linux as my daily driver for a long time, Windows software is no longer a priority for me, so development will continue as a Linux version for CS2. No more Windows-related updates are planned.
 
 ## Features
 
