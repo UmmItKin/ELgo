@@ -1,6 +1,6 @@
 ## ELgo
 
-This is a cheat tool for CS:GO, created using Microsoft Visual Studio (C++).
+This is a cheat tool for CS:GO, written in C++. It was originally created with Microsoft Visual Studio; the project now builds with CMake.
 
 ### Purpose
 
@@ -20,7 +20,7 @@ Yes. Since I’ve been using GNU/Linux as my daily driver for a long time, Windo
 
 ## Build
 
-Requires CMake, Ninja and [just](https://github.com/casey/just).
+Requires CMake, Ninja and [just](https://github.com/casey/just). No prebuilt executable is included; build it with the commands below.
 
 ```sh
 just build        # Release build
