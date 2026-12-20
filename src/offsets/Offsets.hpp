@@ -1,5 +1,5 @@
 #include <iostream>
-#include <Windows.h>
+#include <cstdint>
 #include <cmath>
 #include "CsgoOffsets.hpp"
 
@@ -188,7 +188,7 @@ struct variables
 	uintptr_t Process;
 	uintptr_t glowObject;
 	int Team;
-	BYTE Flags;
+	uint8_t Flags;
 	int vDelay;
 	int NF;
 

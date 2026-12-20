@@ -6,6 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(elgo
     src/main.cpp
-    src/memory/MemMan.cpp
 )
+if(WIN32)
+    target_sources(elgo PRIVATE src/memory/MemMan.cpp src/platform/Windows.cpp)
+else()
+    target_sources(elgo PRIVATE src/memory/MemManLinux.cpp src/platform/Linux.cpp)
+endif()
 target_include_directories(elgo PRIVATE src)
