@@ -1,5 +1,6 @@
 #pragma once
-#include <Windows.h>
+#include <cstddef>
+#include <cstdint>
 #include <vector>
 
 class MemMan
@@ -10,14 +11,14 @@ public:
 	template <class val>
 	val readMem(uintptr_t addr)
 	{
-		val x;
-		ReadProcessMemory(handle, (LPBYTE*)addr, &x, sizeof(x), NULL);
+		val x{};
+		readMemory(addr, &x, sizeof(x));
 		return x;
 	}
 	template <class val>
 	val writeMem(uintptr_t addr, val x)
 	{
-		WriteProcessMemory(handle, (LPBYTE*)addr, &x, sizeof(x), NULL);
+		writeMemory(addr, &x, sizeof(x));
 		return x;
 	}
 
@@ -26,6 +27,11 @@ public:
 	uintptr_t getAddress(uintptr_t, std::vector<uintptr_t>);
 
 private:
-	HANDLE handle;
-
+	bool readMemory(uintptr_t, void*, size_t);
+	bool writeMemory(uintptr_t, const void*, size_t);
+#ifdef _WIN32
+	void* handle;
+#else
+	int handle;
+#endif
 };

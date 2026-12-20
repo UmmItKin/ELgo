@@ -1,4 +1,5 @@
 #include "MemMan.h"
+#include <Windows.h>
 #include <TlHelp32.h>
 #include <iostream>
 #include <iomanip>
@@ -54,8 +55,18 @@ uintptr_t MemMan::getAddress(uintptr_t addr, std::vector<uintptr_t> vect)
 {
 	for (unsigned int i = 0; i < vect.size(); i++)
 	{
-		ReadProcessMemory(handle, (BYTE*)addr, &addr, sizeof(addr), 0);
+		readMemory(addr, &addr, sizeof(addr));
 		addr += vect[i];
 	}
 	return addr;
+}
+
+bool MemMan::readMemory(uintptr_t addr, void* buf, size_t size)
+{
+	return ReadProcessMemory(handle, reinterpret_cast<LPCVOID>(addr), buf, size, nullptr);
+}
+
+bool MemMan::writeMemory(uintptr_t addr, const void* buf, size_t size)
+{
+	return WriteProcessMemory(handle, reinterpret_cast<LPVOID>(addr), buf, size, nullptr);
 }

@@ -1,15 +1,13 @@
 #include <iostream>
-#include <Windows.h>
+#include <cstdint>
 #include <cmath>
 #include "memory/MemMan.h"
 #include "offsets/Offsets.hpp"
 #include "offsets/CsgoOffsets.hpp"
 #include "ui/OT.hpp"
+#include "platform/platform.hpp"
 
 using namespace hazedumper;
-
-#define KeyDOWN -32768
-#define KeyUP 0
 
 MemMan MM;
 
@@ -29,31 +27,13 @@ int lines;
 
 void CCursorGoto(short x, short y)
 {
-	COORD position = { x, y };
-	HANDLE hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
-	SetConsoleCursorPosition(hStdout, position);
-}
-
-void CCursorGoto(POINT point)
-{
-	CCursorGoto(point.x, point.y);
+	console_move(x, y);
 }
 
 void ClearPreviousLines(int lines)
 {
 	if (lines > 0)
-	{
-		HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
-
-		CONSOLE_SCREEN_BUFFER_INFO infoCon;
-		GetConsoleScreenBufferInfo(handle, &infoCon);
-
-		COORD position = infoCon.dwCursorPosition;
-		position.X = 0;
-		position.Y -= lines;
-
-		SetConsoleCursorPosition(handle, position);
-	}
+		console_move_up(lines);
 }
 
 void PrintStatus()
@@ -87,21 +67,20 @@ void PrintStatus()
 void Beginning()
 {
 	//result
-	const int enquire = MessageBox(NULL, L"Change Setting\nYES = Recommend to open options\nNo = Constant", L"Setting", MB_YESNOCANCEL);
+	const Choice enquire = show_choice("Change Setting\nYES = Recommend to open options\nNo = Constant", "Setting");
 
 	switch (enquire)
 	{
-	case IDYES:
+	case Choice::Yes:
 		ftt.canTBot = true;
 		ftt.BunnHop = true;
 		ftt.GloHack = true;
 		ftt.RadarHak = true;
 		break;
-	case IDNO:
-		MessageBox(NULL, L"No", L"No", MB_OK);
+	case Choice::No:
+		show_message("No", "No");
 		break;
-	case IDCANCEL:
-			
+	case Choice::Cancel:
 		break;
 	}
 }
@@ -134,7 +113,7 @@ void getMyWeapon()
 {
 	int weapon = MM.readMem<int>(var.LocalPlayer + OS_Trigger.m_hActiveWeapon);
 	int weaponEntity = MM.readMem<int>(var.GameModule + OS_Trigger.dwEntityList + ((weapon & 0xFFF) - 1) * 0x10);
-	if (weaponEntity != NULL)
+	if (weaponEntity != 0)
 		var.myWeaponID = MM.readMem<int>(weaponEntity + OS_Trigger.m_iItemDefinitionIndex);
 }
 
@@ -168,21 +147,21 @@ void getDistance(DWORD entity)
 
 void shoot()
 {
-	Sleep(var.vDelay);
+	sleep_ms(var.vDelay);
 	MM.writeMem<int>(var.GameModule + OS_Trigger.dwForceAttack, 5);
-	Sleep(20);
+	sleep_ms(20);
 	MM.writeMem<int>(var.GameModule + OS_Trigger.dwForceAttack, 4);
 
 	int weapon = MM.readMem<int>(var.LocalPlayer + OS_Trigger.m_hActiveWeapon);
 	int weaponEntity = MM.readMem<int>(var.GameModule + OS_Trigger.dwEntityList + ((weapon & 0xFFF) - 1) * 0x10);
-	if (weaponEntity != NULL)
+	if (weaponEntity != 0)
 		var.myWeaponID = MM.readMem<int>(weaponEntity + OS_Trigger.m_iItemDefinitionIndex);
 }
 
 bool checkTBot()
 {
 	int crosshair = MM.readMem<int>(var.LocalPlayer + OS_Trigger.m_iCrosshairId);
-	if (crosshair != 0 && crosshair < 64 && GetAsyncKeyState(VK_MENU))
+	if (crosshair != 0 && crosshair < 64 && key_down(Key::Alt))
 	{
 		uintptr_t entity = MM.readMem<uintptr_t>(var.GameModule + OS_Trigger.dwEntityList + ((crosshair - 1) * 0x10));
 		int eTeam = MM.readMem<int>(entity + OS_Trigger.m_iTeamNum);
@@ -206,16 +185,16 @@ bool checkTBot()
 
 void handleTBot()
 {
-	if (checkTBot() && GetAsyncKeyState(VK_MENU))
+	if (checkTBot() && key_down(Key::Alt))
 		shoot();
 }
 
 bool BunnyHop()
 {
-	var.Flags = MM.readMem<BYTE>(var.LocalPlayer + OS_BunnyHop.m_fFlags);
-	if (GetAsyncKeyState(VK_SPACE) && var.Flags & (1 << 0))
+	var.Flags = MM.readMem<uint8_t>(var.LocalPlayer + OS_BunnyHop.m_fFlags);
+	if (key_down(Key::Space) && var.Flags & (1 << 0))
 		MM.writeMem<uintptr_t>(var.GameModule + OS_BunnyHop.dwForceJump, 6);
-	Sleep(1);
+	sleep_ms(1);
 	return false;
 }
 
@@ -227,7 +206,7 @@ bool No_Flash(float NFF)
 		MM.writeMem<int>(var.LocalPlayer + OS_NoFlash.m_flFlashDuration, 0);
 	}
 
-	Sleep(1);
+	sleep_ms(1);
 	return false;
 }
 
@@ -249,7 +228,7 @@ bool FovChange()
 
 struct ClrRender
 {
-	BYTE red, green, blue;
+	uint8_t red, green, blue;
 };
 
 ClrRender clrEnemy;
@@ -652,10 +631,10 @@ bool RadarHack()
 	for (short int i = 0; i < 64; i++)
 	{
 		uintptr_t entity = MM.readMem<uintptr_t>(var.GameModule + OS_RadarHack.dwEntityList + i * 0x10);
-		if (entity != NULL)
+		if (entity != 0)
 			MM.writeMem<bool>(entity + OS_RadarHack.m_bSpotted, true);
 	}
-	Sleep(1);
+	sleep_ms(1);
 
 	return false;
 }
@@ -669,47 +648,44 @@ bool ThridPersonMode()
 
 void CheckGame()
 {
-	HWND hwnd = FindWindowA(0, ("Counter-Strike: Global Offensive - Direct3D 9"));
-	system("color e");
-	while (hwnd == NULL)
+	console_color(ConsoleColor::Yellow);
+	while (!window_open("Counter-Strike: Global Offensive - Direct3D 9"))
 	{
-		Sleep(1);
-		hwnd = FindWindowA(0, ("Counter-Strike: Global Offensive - Direct3D 9"));
+		sleep_ms(1);
 		ClearPreviousLines(lines);
 		lines = 0;
 		std::cout << "Waiting you open csgo..." << std::endl; lines += 1;
-		if (hwnd != NULL)
-			break;
 	}
-	MessageBoxA(0, "Csgo Found !", "Found", MB_OK);
-	system("cls");
+	show_message("Csgo Found !", "Found");
+	console_clear();
 	std::cout << "Loading ." << std::endl;
-	system("color c");
-	Sleep(1000);
-	system("cls");
+	console_color(ConsoleColor::LightRed);
+	sleep_ms(1000);
+	console_clear();
 	std::cout << "Loading .." << std::endl;
-	Sleep(2000);
-	system("cls");
+	sleep_ms(2000);
+	console_clear();
 	std::cout << "Loading ..." << std::endl;
-	Sleep(2410);
-	system("cls");
-	system("color b");
+	sleep_ms(2410);
+	console_clear();
+	console_color(ConsoleColor::LightBlue);
 }
 
 void Control()
 {
-	if (GetAsyncKeyState(VK_F1) & 1) //TriggerBot
+	if (key_pressed(Key::F1)) //TriggerBot
 	{
 		var.Team = MM.readMem<int>(var.LocalPlayer + OS_Trigger.m_iTeamNum);
 		ftt.canTBot = !ftt.canTBot;
 	}
 
-	if (GetAsyncKeyState(VK_XBUTTON1) == KeyDOWN && !ftt.keyHeld)
+	const bool mouse4 = key_down(Key::Mouse4);
+	if (mouse4 && !ftt.keyHeld)
 	{
 		ftt.keyHeld = true;
 		ftt.canTBot = true;
 	}
-	if (GetAsyncKeyState(VK_XBUTTON1) == KeyUP && ftt.keyHeld)
+	if (!mouse4 && ftt.keyHeld)
 	{
 		ftt.keyHeld = false;
 		ftt.canTBot = false;
@@ -718,7 +694,7 @@ void Control()
 	if (ftt.canTBot)
 		handleTBot();
 
-	if (GetAsyncKeyState(VK_F2) & 1) //BunnyHop
+	if (key_pressed(Key::F2)) //BunnyHop
 	{
 		ftt.BunnHop = !ftt.BunnHop;
 	}
@@ -726,7 +702,7 @@ void Control()
 	if (ftt.BunnHop)
 		BunnyHop();
 
-	if (GetAsyncKeyState(VK_F3) & 1) //No Flash
+	if (key_pressed(Key::F3)) //No Flash
 	{
 		ftt.AnFlash = !ftt.AnFlash;
 	}
@@ -734,7 +710,7 @@ void Control()
 	if (ftt.AnFlash)
 		No_Flash(ftt.AnFlash);
 
-	if (GetAsyncKeyState(VK_F4) & 1) //No Smoke
+	if (key_pressed(Key::F4)) //No Smoke
 	{
 		ftt.AnSmoke = !ftt.AnSmoke;
 	}
@@ -742,7 +718,7 @@ void Control()
 	if (ftt.AnSmoke)
 		No_Smoke();
 
-	if (GetAsyncKeyState(VK_F6) & 1) //GlowHack
+	if (key_pressed(Key::F6)) //GlowHack
 	{
 		ftt.GloHack = !ftt.GloHack;
 	}
@@ -750,7 +726,7 @@ void Control()
 	if (ftt.GloHack)
 		GlowHack();
 
-	if (GetAsyncKeyState(VK_NUMPAD0) & 1) //No Hand
+	if (key_pressed(Key::NumPad0)) //No Hand
 	{
 		ftt.NHand = !ftt.NHand;
 	}
@@ -758,7 +734,7 @@ void Control()
 	if (ftt.NHand)
 		NoHand();
 
-	if (GetAsyncKeyState(VK_NUMPAD1) & 1) //RadarHack
+	if (key_pressed(Key::NumPad1)) //RadarHack
 	{
 		ftt.RadarHak = !ftt.RadarHak;
 	}
@@ -766,7 +742,7 @@ void Control()
 	if (ftt.RadarHak)
 		RadarHack();
 
-	if (GetAsyncKeyState(VK_NUMPAD2) & 1) //FovChange
+	if (key_pressed(Key::NumPad2)) //FovChange
 	{
 		ftt.FoChange = !ftt.FoChange;
 	}
@@ -774,7 +750,7 @@ void Control()
 	if (ftt.FoChange)
 		FovChange();
 
-	if (GetAsyncKeyState(VK_NUMPAD3) & 1) //ThridPersonMode
+	if (key_pressed(Key::NumPad3)) //ThridPersonMode
 	{
 		ftt.ThridPersnMod = !ftt.ThridPersnMod;
 	}
@@ -786,7 +762,7 @@ void Control()
 int main(void)
 {
 	//Process
-	SetConsoleTitle(L"Csgo MHack v0.1");
+	console_title("Csgo MHack v0.1");
 
 	//int procID = MM.getProcess("csgo.exe");
 	//var.GameModule = MM.getModule(procID, "client_panorama.dll");
@@ -813,7 +789,7 @@ int main(void)
 
 	SetBrightness();
 
-	system("color 07");
+	console_color(ConsoleColor::Default);
 	std::cout <<"-------------------------------------------------------------------------------\n\n";
 	std::cout << "------------------------------------------------------------------------------\n\n";
 	std::cout << "------------------------------------------------------------------------------\n\n";
@@ -823,7 +799,7 @@ int main(void)
 	std::cout << "------------------------------------------------------------------------------\n\n";
 
 
-	SetConsoleTextAttribute(Font, FOREGROUND_RED | FOREGROUND_INTENSITY);
+	console_color(ConsoleColor::Red);
 	while (true)
 	{
 		var.LocalPlayer = MM.readMem<uintptr_t>(var.GameModule + localplayer.dwLocalPlayer);
@@ -833,7 +809,7 @@ int main(void)
 
 		PrintStatus();
 
-		Sleep(1);
+		sleep_ms(1);
 	}
 	return 0;
 }

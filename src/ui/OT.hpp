@@ -1,9 +1,8 @@
-#include<windows.h>
 #include<iostream>
 #include<string>
-#include<conio.h>
 #include <thread>
 #include <chrono>
+#include "../platform/platform.hpp"
 
 using std::string;
 using std::cout;
@@ -13,8 +12,6 @@ using std::chrono::milliseconds;
 
 bool check = true;
 bool cho = true;
-
-HANDLE Font = GetStdHandle(STD_OUTPUT_HANDLE);
 
 void slow_print(const string&, unsigned int);
 
@@ -42,23 +39,19 @@ void Starting()
 	string message5 = "------------------------------------------------------------------------------\n\n";
 	string message6 = "------------------------------------------------------------------------------\n\n";
 
-	SetConsoleTextAttribute(Font, FOREGROUND_GREEN | FOREGROUND_INTENSITY);
+	console_color(ConsoleColor::Green);
 	slow_print(message + message1 + message2 + message3 + message4 + message5 + message6, 4);
 }
 
 void wh()
 {
-	HWND console = GetConsoleWindow();
-	RECT lo;
-	GetWindowRect(console, &lo); //stores the console's current dimensions
-
-	MoveWindow(console, lo.left, lo.top, 800, 450, TRUE); // 800 width, 500 height
+	console_resize(800, 450);
 }
 
 void Login()
 {
-	system("cls");
-	system("color b");
+	console_clear();
+	console_color(ConsoleColor::LightBlue);
 	while (check)
 	{
 		::Starting();
@@ -72,25 +65,25 @@ void Login()
 
 		if (name == "Amin" && pasw == "OMGTHISHAHA")
 		{
-			MessageBoxA(0, "Welcome Back ! Admin", "Successful", MB_ICONINFORMATION);
+			show_message("Welcome Back ! Admin", "Successful");
 			check = false;
-			system("cls");
+			console_clear();
 		}
 		else
 		{
-			SetConsoleTextAttribute(Font, FOREGROUND_RED | FOREGROUND_INTENSITY);
+			console_color(ConsoleColor::Red);
 			slow_print(E, 10);
-			Sleep(2000);
-			system("color b");
-			system("cls");
+			sleep_ms(2000);
+			console_color(ConsoleColor::LightBlue);
+			console_clear();
 		}
 	}
 }
 
 void Be()
 {
-	system("cls");
-	system("color b");
+	console_clear();
+	console_color(ConsoleColor::LightBlue);
 	while (cho)
 	{
 	::Starting();
@@ -109,10 +102,10 @@ void Be()
 		}
 		else
 		{
-			SetConsoleTextAttribute(Font, FOREGROUND_RED | FOREGROUND_INTENSITY);
+			console_color(ConsoleColor::Red);
 			std::cout << "\nPlease Try Choice 1 or 2 ";
-			Sleep(2000);
-			system("cls");
+			sleep_ms(2000);
+			console_clear();
 			Be();
 		}
 	}
